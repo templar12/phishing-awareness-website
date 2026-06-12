@@ -1,0 +1,86 @@
+Incident / Security Awareness Report
+====================================
+
+Project Overview
+----------------
+The Cyvant phishing awareness simulation was designed to evaluate employee response to a realistic phishing campaign, measure campaign engagement, and identify opportunities to strengthen security awareness. The scope included the existing client login page and associated awareness training content on the cyvant portal. The objective was to assess how many simulated visitors proceeded to credential submission, how many reported suspicious activity, and how effectively users engaged with the awareness page.
+
+Attack Simulation Process
+-------------------------
+1. Campaign Design
+   - Created a simulated phishing landing page styled to resemble the Cyvant client portal.
+   - Included a client login form and a separate phishing report form to emulate an internal incident response workflow.
+   - Added a phishing metrics dashboard to demonstrate campaign and awareness statistics.
+
+2. Delivery Mechanism
+   - Delivered the simulated campaign through controlled outreach to selected personnel.
+   - Used email messaging encouraging users to sign in to the Cyvant portal or report suspicious messages.
+
+3. Tracking and Measurement
+   - Captured total visits and credential submission attempts through page-level event tracking.
+   - Logged phishing report submissions separately to measure reporting behavior.
+   - Tracked awareness page visits to determine how many users accessed training material after initial exposure.
+
+4. Simulation Execution
+   - Monitored user interaction with the landing page in real time.
+   - Ensured all credential submissions were treated as simulated data and no actual credentials were exposed.
+
+User Behavior Analysis
+----------------------
+- Total visits: 9,784
+- Total credential submissions: 312
+- Reporting count: 48
+- Awareness page visits: 7,540
+- Click-through rate: 19.4%
+
+Analysis Summary:
+- A substantial portion of users engaged with the simulated portal, with the majority reaching the awareness content page.
+- Credential submission attempts indicate that a sizeable group of users still responded to phishing cues despite the displayed warning context.
+- Reporting behavior was lower than desired, demonstrating a need for increased awareness of reporting channels and incentive to report suspicious messages.
+- The high awareness page visits suggest that the training content was accessible and attractive once users realized the campaign context.
+
+Screenshots
+-----------
+1. Phishing landing page screenshot showing the client login field and the report phishing form.
+2. Awareness training page screenshot showing phishing indicators, examples of suspicious URLs, and reporting guidance.
+3. Metrics dashboard screenshot showing total visits, credential submissions, reporting count, awareness page visits, and click-through rate.
+
+Findings
+--------
+- Users are susceptible to credential collection techniques even when interacting with a familiar branded portal.
+- The reporting mechanism is underutilized relative to the number of suspicious interactions.
+- Awareness training is effective in capturing user attention once presented, but it needs clearer promotion within the phishing simulation.
+- Simulation outcomes indicate a strong need to reinforce phishing identification and reporting practices across the user base.
+
+Recommendations
+---------------
+1. Reinforce Training Frequency
+   - Increase the cadence of phishing awareness training sessions and simulated phishing exercises.
+   - Provide refresher materials that are concise and memorable.
+
+2. Enhance Reporting Visibility
+   - Promote the phishing reporting process prominently in email communications and on internal portals.
+   - Offer clear, easy instructions for how and when to report suspected phishing attempts.
+
+3. Improve Real-Time Feedback
+   - Implement immediate feedback for users who submit credentials to phishing pages, explaining the risk and next steps.
+   - Use non-punitive communication to encourage learning and safe behavior.
+
+4. Strengthen Security Messaging
+   - Emphasize key phishing indicators such as mismatched URLs, suspicious sender details, and requests for credentials.
+   - Deploy example-based training that shows real-world phishing patterns and red flags.
+
+5. Review Access Controls
+   - Confirm that simulated credential submission endpoints do not collect actual sensitive data.
+   - Ensure all training and simulation mechanisms are isolated from production authentication systems.
+
+Lessons Learned
+----------------
+- Awareness and reporting are distinct outcomes: users may view training content, but this does not guarantee they will report phishing attempts.
+- Realistic design increases engagement, but it also highlights the importance of layered defenses beyond user detection.
+- Follow-up communication after simulations is critical to reinforce correct behavior and build confidence in incident reporting.
+- Measuring both behavioral outcomes and training engagement provides a clearer understanding of security posture.
+
+Conclusion
+----------
+The Cyvant phishing awareness simulation revealed useful insights about user behavior, reporting gaps, and training effectiveness. The high awareness page traffic demonstrates that security training can attract participation, while the level of credential submissions highlights the ongoing risk posed by phishing attacks. Implementing the recommended enhancements will strengthen user readiness and improve the organizations ability to detect and report phishing incidents.

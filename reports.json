@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1780840862108,
+    "reporterEmail": "efswagz13@gmail.com",
+    "suspiciousUrl": "https://www.bing.com/search?filters=ufn%3a%22YouTube%22+sid%3a%224fe14df6-d63f-93e5-3032-b0e7050bca8c%22&asbe=HS&qs=MB&pq=y&sk=CSYN1&sc=16-1&q=youtube&cvid=feb2ca249bac495495c009f9f10ef17b&gs_lcrp=EgRlZGdlKgYIARAuGEAyCQgAEEUYPBj5BzIGCAEQLhhAMgYIAhBFGDkyBggDEC4YQDIGCAQQABhAMgYIBRBFGDwyBggGEEUYPDIGCAcQRRg8MgYICBBFGDzSAQgyNjk4ajBqN6gCALACAA&FORM=ANNTA0&PC=U531&source=chrome.ob",
+    "suspiciousMessage": "your files have been ransomed",
+    "receivedAt": "2026-06-07T14:01:02.108Z"
+  },
+  {
+    "id": 1780847550602,
+    "reporterEmail": "efswagz13@gmail.com",
+    "suspiciousUrl": "https://www.bing.com/search?filters=ufn%3a%22YouTube%22+sid%3a%224fe14df6-d63f-93e5-3032-b0e7050bca8c%22&asbe=HS&qs=MB&pq=y&sk=CSYN1&sc=16-1&q=youtube&cvid=feb2ca249bac495495c009f9f10ef17b&gs_lcrp=EgRlZGdlKgYIARAuGEAyCQgAEEUYPBj5BzIGCAEQLhhAMgYIAhBFGDkyBggDEC4YQDIGCAQQABhAMgYIBRBFGDwyBggGEEUYPDIGCAcQRRg8MgYICBBFGDzSAQgyNjk4ajBqN6gCALACAA&FORM=ANNTA0&PC=U531&source=chrome.ob",
+    "suspiciousMessage": "your files have been hacked",
+    "receivedAt": "2026-06-07T15:52:30.602Z"
+  }
+]

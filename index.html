@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Secure client login for the cyvant portal.">
+    <title>cyvant | Client Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="site-header container">
+        <div class="brand">cyvant</div>
+        <a class="nav-button" href="#login-card">Client Login</a>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">Secure access for clients</p>
+                <h1>Sign in to your cyvant portal</h1>
+                <p>Access your security dashboard, incident updates, and support tools from a simple, secure login page.</p>
+            </div>
+
+            <aside class="hero-card" id="login-card">
+                <h2>Client Portal Login</h2>
+                <p>Enter your credentials to continue to your secure client workspace.</p>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="email">Email address</label>
+                        <input type="email" id="email" name="email" placeholder="client@cyvant.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Enter password" required>
+                    </div>
+                    <button class="primary" type="submit">Login</button>
+                </form>
+            </aside>
+        </section>
+
+        <section class="hero-card" id="dashboard-card">
+            <h2>Phishing Metrics Dashboard</h2>
+            <p>Monitor campaign performance, reporting activity, and awareness engagement in one view.</p>
+            <div class="card-list">
+                <article class="card-panel">
+                    <h3>Total visits</h3>
+                    <p id="metric-visits">—</p>
+                </article>
+                <article class="card-panel">
+                    <h3>Total credential submissions</h3>
+                    <p id="metric-submissions">—</p>
+                </article>
+                <article class="card-panel">
+                    <h3>Reporting count</h3>
+                    <p id="metric-reports">—</p>
+                </article>
+                <article class="card-panel">
+                    <h3>Awareness page visits</h3>
+                    <p id="metric-awareness">—</p>
+                </article>
+                <article class="card-panel">
+                    <h3>Click-through rate</h3>
+                    <p id="metric-ctr">—</p>
+                </article>
+            </div>
+        </section>
+
+        <aside class="hero-card" id="report-card">
+            <h2>Report Phishing</h2>
+            <p>If you received a suspicious message or link, submit it here for review.</p>
+            <form id="report-form">
+                <div class="form-group">
+                    <label for="reporterEmail">Your email (optional)</label>
+                    <input type="email" id="reporterEmail" name="reporterEmail" placeholder="you@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="suspiciousUrl">Suspicious URL (if any)</label>
+                    <input type="url" id="suspiciousUrl" name="suspiciousUrl" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label for="suspiciousMessage">Suspicious message / subject / excerpt</label>
+                    <textarea id="suspiciousMessage" name="suspiciousMessage" rows="5" placeholder="Paste the message or describe what looked suspicious" required></textarea>
+                </div>
+                <button class="primary" type="submit">Submit Report</button>
+                <p class="info" id="report-status" style="margin-top:12px;color:var(--muted);"></p>
+            </form>
+        </aside>
+
+    </main>
+
+    <div id="phish-alert-overlay" class="alert-overlay hidden" aria-live="assertive">
+        <div class="alert-panel" role="alert">
+            <div class="alert-badge">ALERT! ALERT!</div>
+            <h2>Phishing breach detected</h2>
+            <p>Your sign-in was intercepted. Before continuing, review the security awareness training to understand what happened and how to stay protected.</p>
+            <button id="alert-continue" class="primary">Proceed to awareness training</button>
+        </div>
+    </div>
+
+    <footer class="footer container">
+        <div>© 2026 cyvant. All rights reserved.</div>
+    </footer>
+
+    <script>
+        // Login form (unchanged behavior)
+        const loginForm = document.getElementById('login-form');
+        loginForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            fetch('/api/submit-credential', { method: 'POST' }).catch(() => {});
+
+            if (password === 'pass1234') {
+                showPhishingAlert();
+            } else {
+                alert('Login failed. Please enter the correct password.');
+            }
+        });
+
+        let alertAudio = null;
+
+        function createAlertTone() {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const lfo = audioCtx.createOscillator();
+            const lfoGain = audioCtx.createGain();
+
+            oscillator.type = 'triangle';
+            oscillator.frequency.value = 620;
+            gain.gain.value = 0.08;
+
+            lfo.type = 'sine';
+            lfo.frequency.value = 1.2;
+            lfoGain.gain.value = 140;
+
+            lfo.connect(lfoGain);
+            lfoGain.connect(oscillator.frequency);
+            oscillator.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            oscillator.start();
+            lfo.start();
+
+            return { audioCtx, oscillator, gain, lfo };
+        }
+
+        function playAlertSound() {
+            if (alertAudio) return;
+            try {
+                alertAudio = createAlertTone();
+            } catch (err) {
+                console.error('Audio playback failed', err);
+            }
+        }
+
+        function stopAlertSound() {
+            if (!alertAudio) return;
+            try {
+                alertAudio.oscillator.stop();
+                alertAudio.lfo.stop();
+                alertAudio.audioCtx.close();
+            } catch (err) {
+                console.error('Failed to stop audio', err);
+            } finally {
+                alertAudio = null;
+            }
+        }
+
+        function showPhishingAlert() {
+            const overlay = document.getElementById('phish-alert-overlay');
+            overlay.classList.remove('hidden');
+            playAlertSound();
+        }
+
+        document.getElementById('alert-continue').addEventListener('click', () => {
+            stopAlertSound();
+            const overlay = document.getElementById('phish-alert-overlay');
+            overlay.classList.add('hidden');
+            window.location.href = 'landing.html';
+        });
+
+        async function refreshMetrics() {
+            try {
+                const res = await fetch('/api/metrics');
+                const data = await res.json();
+                if (data && data.success) {
+                    document.getElementById('metric-visits').textContent = data.metrics.totalVisits.toLocaleString();
+                    document.getElementById('metric-submissions').textContent = data.metrics.totalSubmissions.toLocaleString();
+                    document.getElementById('metric-reports').textContent = data.metrics.reportingCount.toLocaleString();
+                    document.getElementById('metric-awareness').textContent = data.metrics.awarenessPageVisits.toLocaleString();
+                    document.getElementById('metric-ctr').textContent = `${data.metrics.clickThroughRate.toFixed(1)}%`;
+                }
+            } catch (err) {
+                console.error('Failed to refresh metrics', err);
+            }
+        }
+
+        async function trackVisit() {
+            try {
+                await fetch('/api/visit', { method: 'POST' });
+            } catch (err) {
+                console.error('Failed to track visit', err);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            trackVisit();
+            refreshMetrics();
+        });
+
+        // Phishing report form
+        const reportForm = document.getElementById('report-form');
+        const reportStatus = document.getElementById('report-status');
+
+        reportForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            reportStatus.textContent = 'Submitting...';
+
+            const payload = {
+                reporterEmail: document.getElementById('reporterEmail').value.trim(),
+                suspiciousUrl: document.getElementById('suspiciousUrl').value.trim(),
+                suspiciousMessage: document.getElementById('suspiciousMessage').value.trim()
+            };
+
+            try {
+                const res = await fetch('/api/report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    reportStatus.textContent = 'Report submitted — thank you.';
+                    reportForm.reset();
+                    refreshMetrics();
+                } else {
+                    reportStatus.textContent = 'Submission failed. Try again later.';
+                }
+            } catch (err) {
+                console.error(err);
+                reportStatus.textContent = 'Submission failed. Check your connection.';
+            }
+        });
+
+    </script>
+</body>
+</html>

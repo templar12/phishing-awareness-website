@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>cyvant — Phishing Awareness Training</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .training-hero {
+            padding: 48px 0 16px;
+        }
+        .training-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(148,163,184,0.08);
+            border-radius: 18px;
+            padding: 22px;
+            margin-top: 18px;
+        }
+        .indicator-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .indicator-item {
+            padding: 14px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(148,163,184,0.06);
+        }
+        .screenshot {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(148,163,184,0.06);
+            margin-top: 12px;
+        }
+        pre.code {
+            background: rgba(0,0,0,0.35);
+            color: #e6eef8;
+            padding: 12px;
+            border-radius: 8px;
+            overflow:auto;
+        }
+        .report-steps {
+            margin-top: 12px;
+        }
+n        .complete-btn {
+            margin-top: 22px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg,var(--accent),var(--accent-strong));
+            color: white;
+            cursor: pointer;
+        }
+        @media (max-width: 900px) {
+            .indicator-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header container">
+        <div class="brand">cyvant</div>
+        <nav class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="#what">What is phishing</a>
+            <a href="#indicators">Indicators</a>
+            <a href="#reporting">Reporting</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="training-hero">
+            <div class="hero-copy">
+                <h1>Phishing Awareness Training</h1>
+                <p>Learn how to spot phishing attacks, protect your credentials, and report suspicious activity to the cyvant security team.</p>
+            </div>
+        </section>
+
+        <section class="training-card" id="what">
+            <h2>What is phishing?</h2>
+            <p>Phishing is a social engineering attack where attackers trick people into revealing sensitive information (passwords, personal data, or financial details) or installing malicious software. Phishing commonly arrives via email, SMS (smishing), or instant messages, and often imitates trusted organizations.</p>
+        </section>
+
+        <section class="training-card" id="indicators">
+            <h2>Common phishing indicators (5+)</h2>
+            <div class="indicator-list">
+                <div class="indicator-item"><strong>1. Suspicious sender address</strong><div>Sender domain doesn't match the organization (for example: support@paypa1.com vs support@paypal.com).</div></div>
+                <div class="indicator-item"><strong>2. Urgent or threatening language</strong><div>Messages pressuring you to act quickly to avoid loss or account closure.</div></div>
+                <div class="indicator-item"><strong>3. Unexpected attachments</strong><div>Unsolicited files or requests to open documents, especially with macros or unknown file types.</div></div>
+                <div class="indicator-item"><strong>4. Poor grammar and spelling</strong><div>Unprofessional phrasing, misspellings, or awkward sentence structure are common in phishing emails.</div></div>
+                <div class="indicator-item"><strong>5. Mismatched links</strong><div>Visible link text and actual URL differ; the real URL may contain typos or strange subdomains.</div></div>
+                <div class="indicator-item"><strong>6. Generic greetings</strong><div>"Dear Customer" instead of your real name when the sender should know it.</div></div>
+                <div class="indicator-item"><strong>7. Requests for sensitive data</strong><div>Legitimate companies will not ask for passwords or MFA codes via email.</div></div>
+            </div>
+
+            <h3 style="margin-top:18px">Examples / Screenshots</h3>
+
+            <div class="screenshot">
+                <!-- Less obvious Palmpay-style email screenshot example -->
+                <svg width="100%" height="180" viewBox="0 0 1000 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100%" height="100%" fill="#132544" />
+                    <text x="22" y="34" fill="#9fbcd9" font-size="18" font-family="monospace">From: notifications@palmpay.ng</text>
+                    <text x="22" y="60" fill="#ffffff" font-size="20" font-family="sans-serif">Subject: Palmpay transaction requires verification</text>
+                    <rect x="22" y="76" width="940" height="74" rx="8" fill="#17335c" />
+                    <text x="36" y="100" fill="#d9eefd" font-size="15">We noticed a recent payment attempt on your Palmpay account. Confirm your identity immediately to avoid temporary service restrictions.</text>
+                    <rect x="36" y="118" width="380" height="30" rx="6" fill="#1c74c0" />
+                    <text x="54" y="138" fill="#ffffff" font-size="14">Confirm your account</text>
+                    <text x="420" y="138" fill="#9fbcd9" font-size="12">(Actual link: https://secure-palmpay.verify-account.example.ng)</text>
+                </svg>
+            </div>
+
+            <div class="screenshot">
+                <!-- Suspicious link example -->
+                <svg width="100%" height="140" viewBox="0 0 1000 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100%" height="100%" fill="#07102a" />
+                    <text x="22" y="34" fill="#9fbcd9" font-size="16">Link preview</text>
+                    <text x="22" y="62" fill="#ffffff" font-size="18">Displayed: https://www.cyvant.com/support</text>
+                    <text x="22" y="94" fill="#ffb4b4" font-size="16">Actual: https://cyvant.secure-login.verify-account.example.com</text>
+                </svg>
+            </div>
+
+            <h3 style="margin-top:18px">How to inspect links safely</h3>
+            <ol>
+                <li>Hover over the link (desktop) to reveal the real URL in your browser or mail client.</li>
+                <li>On mobile, long-press the link to preview the destination address before opening.</li>
+                <li>Do not click links that contain odd subdomains, extra words, misspellings, or unfamiliar domains.</li>
+            </ol>
+
+            <h3 style="margin-top:18px">Code examples (realistic suspicious URLs)</h3>
+            <pre class="code">// Suspicious-looking URLs
+http://paypa1-security.verify-login.example.com
+https://cyvant.secure-login.verify-account.example.com
+https://secure-cyvant-login.example.xyz
+
+// Safe example (official):
+https://www.cyvant.com/support</pre>
+        </section>
+
+        <section class="training-card" id="practices">
+            <h2>Safe security practices</h2>
+            <ul>
+                <li>Never share passwords, MFA codes, or security tokens over email or chat.</li>
+                <li>Use a company-approved password manager to store and autofill credentials.</li>
+                <li>Enable multi-factor authentication (MFA) on all accounts that support it.</li>
+                <li>Be cautious with attachments — scan them and confirm with the sender if unexpected.</li>
+                <li>Verify requests for sensitive actions by calling a known phone number or using a separate channel.</li>
+            </ul>
+        </section>
+
+        <section class="training-card" id="reporting">
+            <h2>How to report suspected phishing</h2>
+            <p>If you receive a suspicious message related to cyvant or company services, follow these steps:</p>
+            <ol class="report-steps">
+                <li>Do NOT click any links or download attachments from the message.</li>
+                <li>Take screenshots (include headers if possible) and copy the full email headers where available.</li>
+                <li>Forward the original message (not a forwarded copy) to <strong>security@cyvant.com</strong> with the subject line: "Phishing report — [brief description]".</li>
+                <li>If the message impersonated a colleague, notify them directly via a separate channel (phone or company chat).</li>
+                <li>If you clicked or submitted credentials, immediately change affected passwords and contact security@cyvant.com and your manager.</li>
+            </ol>
+            <p>For urgent incidents involving data exposure, call the incident hotline: <strong>+1-800-555-0199</strong>.</p>
+        </section>
+
+        <section class="training-card">
+            <h2>Quick quiz (self-check)</h2>
+            <p>Which of the following is the strongest signal of a phishing email? (answer after trying)</p>
+            <ol>
+                <li>Generic greeting that doesn't use your name</li>
+                <li>A link where displayed text and hover URL differ</li>
+                <li>Unexpected attachment asking to enable macros</li>
+                <li>All of the above</li>
+            </ol>
+            <p><em>Correct answer: All of the above.</em></p>
+            <button class="complete-btn" onclick="completeTraining()">Mark training complete</button>
+        </section>
+
+    </main>
+
+    <footer class="footer container">
+        <div>© 2026 cyvant. All rights reserved.</div>
+        <div><a href="#contact">Contact</a> · <a href="#about">About</a></div>
+    </footer>
+
+    <script>
+        function completeTraining(){
+            alert('Training marked complete. Returning to portal.');
+            window.location.href = 'index.html#dashboard-card';
+        }
+
+        async function trackAwarenessVisit() {
+            try {
+                await fetch('/api/awareness', { method: 'POST' });
+            } catch (err) {
+                console.error('Failed to track awareness visit', err);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', trackAwarenessVisit);
+    </script>
+</body>
+</html>
