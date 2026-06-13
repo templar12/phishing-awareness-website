@@ -208,6 +208,39 @@
         window.addEventListener('DOMContentLoaded', () => {
             trackVisit();
             refreshMetrics();
+            
+            // Scroll animations for cards
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -100px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            // Observe dashboard and report cards for scroll animations
+            const cards = [
+                document.getElementById('dashboard-card'),
+                document.getElementById('report-card')
+            ];
+            
+            cards.forEach(card => {
+                if (card) {
+                    card.style.opacity = '0';
+                    observer.observe(card);
+                }
+            });
+            
+            // Stagger card panel animations
+            document.querySelectorAll('.card-panel').forEach((panel, index) => {
+                panel.style.animationDelay = `${index * 0.1}s`;
+            });
         });
 
         // Phishing report form
