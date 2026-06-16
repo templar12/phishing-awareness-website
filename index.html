@@ -63,6 +63,23 @@
                     <p id="metric-ctr">—</p>
                 </article>
             </div>
+
+            <div class="analytics-grid">
+                <article class="card-panel">
+                    <h3>Top URLs</h3>
+                    <canvas id="topUrlsChart" style="margin-top:12px;"></canvas>
+                </article>
+
+                <article class="card-panel">
+                    <h3>Recent Activities</h3>
+                    <canvas id="recentActivitiesChart" style="margin-top:12px;"></canvas>
+                </article>
+
+                <article class="card-panel">
+                    <h3>Top Pages</h3>
+                    <canvas id="topPagesChart" style="margin-top:12px;"></canvas>
+                </article>
+            </div>
         </section>
 
         <aside class="hero-card" id="report-card">
@@ -87,6 +104,8 @@
         </aside>
 
     </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <div id="phish-alert-overlay" class="alert-overlay hidden" aria-live="assertive">
         <div class="alert-panel" role="alert">
@@ -205,9 +224,10 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             trackVisit();
-            refreshMetrics();
+            await refreshMetrics();
+            await initDashboardCharts();
             
             // Scroll animations for cards
             const observerOptions = {
@@ -241,7 +261,239 @@
             document.querySelectorAll('.card-panel').forEach((panel, index) => {
                 panel.style.animationDelay = `${index * 0.1}s`;
             });
+
+            // Setup report form listener after DOM loads
+            const reportForm = document.getElementById('report-form');
+            const reportStatus = document.getElementById('report-status');
+
+            if (reportForm) {
+                reportForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    reportStatus.textContent = 'Submitting...';
+
+                    const payload = {
+                        reporterEmail: document.getElementById('reporterEmail').value.trim(),
+                        suspiciousUrl: document.getElementById('suspiciousUrl').value.trim(),
+                        suspiciousMessage: document.getElementById('suspiciousMessage').value.trim()
+                    };
+
+                    try {
+                        const res = await fetch('/api/report', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await res.json();
+                        if (data && data.success) {
+                            reportStatus.textContent = 'Report submitted — thank you.';
+                            reportForm.reset();
+                            await refreshMetrics();
+                            await initDashboardCharts();
+                        } else {
+                            reportStatus.textContent = 'Submission failed. Try again later.';
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        reportStatus.textContent = 'Submission failed. Check your connection.';
+                    }
+                });
+            }
         });
+
+        let dashboardCharts = {};
+
+        async function buildDashboardSamples() {
+            try {
+                const res = await fetch('/api/reports');
+                const data = await res.json();
+                const reports = Array.isArray(data.reports) ? data.reports : [];
+
+                // Top URLs - count occurrences of suspiciousUrl
+                const urlMap = {};
+                reports.forEach(report => {
+                    if (report.suspiciousUrl) {
+                        try {
+                            const url = new URL(report.suspiciousUrl).hostname || report.suspiciousUrl;
+                            urlMap[url] = (urlMap[url] || 0) + 1;
+                        } catch (e) {
+                            urlMap[report.suspiciousUrl] = (urlMap[report.suspiciousUrl] || 0) + 1;
+                        }
+                    }
+                });
+                const topUrls = Object.entries(urlMap)
+                    .map(([url, count]) => ({ url, visits: count }))
+                    .sort((a, b) => b.visits - a.visits)
+                    .slice(0, 3);
+                
+                if (topUrls.length === 0) {
+                    topUrls.push({ url: 'No reports yet', visits: 0 });
+                }
+
+                // Recent Activities - count by content type
+                const activitiesMap = {
+                    'Email Provided': 0,
+                    'URL Provided': 0,
+                    'Message Included': 0
+                };
+                reports.forEach(report => {
+                    if (report.reporterEmail) activitiesMap['Email Provided']++;
+                    if (report.suspiciousUrl) activitiesMap['URL Provided']++;
+                    if (report.suspiciousMessage) activitiesMap['Message Included']++;
+                });
+                const recentActivities = Object.entries(activitiesMap)
+                    .map(([activity, count]) => ({ activity, count }))
+                    .filter(a => a.count > 0);
+                
+                if (recentActivities.length === 0) {
+                    recentActivities.push({ activity: 'No activity yet', count: 0 });
+                }
+
+                // Top Pages - reports by date
+                const pageMap = {};
+                reports.forEach(report => {
+                    const date = new Date(report.receivedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                    pageMap[date] = (pageMap[date] || 0) + 1;
+                });
+                const topPages = Object.entries(pageMap)
+                    .map(([page, views]) => ({ page: `Reports ${page}`, views }))
+                    .sort((a, b) => b.views - a.views)
+                    .slice(0, 3);
+                
+                if (topPages.length === 0) {
+                    topPages.push({ page: 'No reports', views: 0 });
+                }
+
+                return {
+                    topUrls,
+                    recentActivities,
+                    topPages
+                };
+            } catch (err) {
+                console.error('Failed to build dashboard samples', err);
+                return {
+                    topUrls: [{ url: 'Error loading', visits: 0 }],
+                    recentActivities: [{ activity: 'Error loading', count: 0 }],
+                    topPages: [{ page: 'Error loading', views: 0 }]
+                };
+            }
+        }
+
+        async function initDashboardCharts() {
+            const samples = await buildDashboardSamples();
+            const accentColor = '#4df7ff';
+            const successColor = '#44e98e';
+            const warningColor = '#ff7f7f';
+
+            // Top URLs Chart
+            const topUrlsCtx = document.getElementById('topUrlsChart');
+            if (topUrlsCtx) {
+                dashboardCharts.topUrls = new Chart(topUrlsCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: samples.topUrls.map(item => item.url),
+                        datasets: [{
+                            label: 'Visits',
+                            data: samples.topUrls.map(item => item.visits),
+                            backgroundColor: accentColor,
+                            borderColor: accentColor,
+                            borderRadius: 4,
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                ticks: { color: '#999' }
+                            },
+                            y: {
+                                grid: { display: false },
+                                ticks: { color: '#999', font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Recent Activities Chart
+            const recentActivitiesCtx = document.getElementById('recentActivitiesChart');
+            if (recentActivitiesCtx) {
+                dashboardCharts.recentActivities = new Chart(recentActivitiesCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: samples.recentActivities.map(item => item.activity),
+                        datasets: [{
+                            label: 'Count',
+                            data: samples.recentActivities.map(item => item.count),
+                            backgroundColor: [successColor, warningColor, accentColor],
+                            borderRadius: 4,
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                ticks: { color: '#999' }
+                            },
+                            y: {
+                                grid: { display: false },
+                                ticks: { color: '#999', font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Top Pages Chart
+            const topPagesCtx = document.getElementById('topPagesChart');
+            if (topPagesCtx) {
+                dashboardCharts.topPages = new Chart(topPagesCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: samples.topPages.map(item => item.page),
+                        datasets: [{
+                            label: 'Views',
+                            data: samples.topPages.map(item => item.views),
+                            backgroundColor: '#82e9d4',
+                            borderColor: '#82e9d4',
+                            borderRadius: 4,
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                ticks: { color: '#999' }
+                            },
+                            y: {
+                                grid: { display: false },
+                                ticks: { color: '#999', font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
+        }
 
         // Phishing report form
         const reportForm = document.getElementById('report-form');
