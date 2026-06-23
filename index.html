@@ -22,12 +22,13 @@
             </div>
 
             <aside class="hero-card" id="login-card">
-                <h2>Client Portal Login</h2>
+                <h2>Portal Login</h2>
                 <p>Enter your credentials to continue to your secure client workspace.</p>
                 <form id="login-form">
                     <div class="form-group">
                         <label for="email">Email address</label>
-                        <input type="email" id="email" name="email" placeholder="client@cyvant.com" required>
+                        <input type="email" id="email" pattern="[a-zA-Z0-9._%+-]+@gmail\.com" placeholder="Enter user ID" required>
+                        <!-- <input type="email" id="email" name="email" placeholder="client@cyvant.com" required> -->
                     </div>
                     <div class="form-group">
                         <label for="password">Password</label>
